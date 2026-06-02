@@ -654,12 +654,27 @@ export default function App() {
                     </button>
                   </div>
                 </div>
-                <div style={{ display: "flex", gap: 12, fontSize: 12, fontFamily: "'Space Mono', monospace" }}>
-                  {["TWK", "TIU", "TKP"].map((k) => (
-                    <span key={k} style={{ color: "#64748b" }}>
-                      {k}: <b style={{ color: "#94a3b8" }}>{s[k]}</b>
-                    </span>
-                  ))}
+                <div style={{ display: "flex", gap: 8, fontSize: 12, fontFamily: "'Space Mono', monospace", flexWrap: "wrap" }}>
+                  {["TWK", "TIU", "TKP"].map((k) => {
+                    const pg = PASSING_GRADES[activeProfile.formasi][k];
+                    const val = s[k];
+                    const ok = pg ? val >= pg : true;
+                    return (
+                      <span
+                        key={k}
+                        style={{
+                          background: ok ? "rgba(34,197,94,0.1)" : "rgba(239,68,68,0.1)",
+                          border: `1px solid ${ok ? "rgba(34,197,94,0.3)" : "rgba(239,68,68,0.3)"}`,
+                          color: ok ? "#22c55e" : "#ef4444",
+                          borderRadius: 6,
+                          padding: "2px 8px",
+                          fontSize: 11,
+                        }}
+                      >
+                        {k}: <b>{val}</b>{pg ? ` / ${pg}` : ""}
+                      </span>
+                    );
+                  })}
                 </div>
               </div>
             );
@@ -883,6 +898,70 @@ export default function App() {
             </ResponsiveContainer>
           </div>
         )}
+
+        {/* Analisis Kelemahan */}
+        <div style={S.card}>
+          <div style={S.sectionTitle}>⚠ Analisis Kelemahan</div>
+          <div style={{ fontSize: 12, color: "#475569", marginBottom: 14 }}>
+            Rata-rata nilai kamu vs passing grade. Sub-tes merah perlu perhatian lebih.
+          </div>
+          {[
+            { key: "TWK", color: "#60a5fa", max: MAX_SCORES.TWK },
+            { key: "TIU", color: "#a78bfa", max: MAX_SCORES.TIU },
+            { key: "TKP", color: "#34d399", max: MAX_SCORES.TKP },
+          ].map(({ key, color, max }) => {
+            const pg = PASSING_GRADES[activeProfile.formasi][key];
+            const avgVal = avg(key);
+            const gap = pg ? avgVal - pg : null;
+            const isWeak = pg ? avgVal < pg : false;
+            const pct = (avgVal / max) * 100;
+            const pgPct = pg ? (pg / max) * 100 : null;
+            return (
+              <div key={key} style={{
+                background: isWeak ? "rgba(239,68,68,0.05)" : "rgba(34,197,94,0.05)",
+                border: `1px solid ${isWeak ? "rgba(239,68,68,0.2)" : "rgba(34,197,94,0.15)"}`,
+                borderRadius: 10,
+                padding: "12px 14px",
+                marginBottom: 10,
+              }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <span style={{ fontFamily: "'Space Mono', monospace", fontWeight: 700, fontSize: 13 }}>{key}</span>
+                    <span style={{
+                      fontSize: 10,
+                      fontFamily: "'Space Mono', monospace",
+                      background: isWeak ? "rgba(239,68,68,0.15)" : "rgba(34,197,94,0.15)",
+                      color: isWeak ? "#ef4444" : "#22c55e",
+                      border: `1px solid ${isWeak ? "rgba(239,68,68,0.3)" : "rgba(34,197,94,0.3)"}`,
+                      borderRadius: 20,
+                      padding: "1px 8px",
+                    }}>
+                      {isWeak ? "⚠ LEMAH" : "✓ AMAN"}
+                    </span>
+                  </div>
+                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 12 }}>
+                    <span style={{ color: isWeak ? "#ef4444" : "#22c55e", fontWeight: 700 }}>{avgVal}</span>
+                    <span style={{ color: "#475569" }}> / {max}</span>
+                    {pg && <span style={{ color: "#64748b", fontSize: 10 }}> (min {pg})</span>}
+                  </div>
+                </div>
+                <div style={{ height: 8, background: "#1e293b", borderRadius: 4, position: "relative" }}>
+                  <div style={{ height: "100%", width: `${pct}%`, background: isWeak ? "#ef4444" : color, borderRadius: 4, transition: "width 0.5s" }} />
+                  {pgPct && (
+                    <div style={{ position: "absolute", left: `${pgPct}%`, top: -3, bottom: -3, width: 2, background: "#f59e0b", borderRadius: 2 }} />
+                  )}
+                </div>
+                {gap !== null && (
+                  <div style={{ marginTop: 6, fontSize: 11, color: isWeak ? "#ef4444" : "#22c55e", fontFamily: "'Space Mono', monospace" }}>
+                    {isWeak
+                      ? `Kurang ${Math.abs(gap)} poin dari passing grade`
+                      : `Surplus ${gap} poin di atas passing grade`}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
 
         {/* Avg breakdown */}
         <div style={S.card}>
